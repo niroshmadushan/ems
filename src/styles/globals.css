@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+@variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand: #3b82f6;
+  --color-brand-dark: #1d4ed8;
+
+  --color-gray-dark-bg: #121212;
+  --color-gray-dark-card: #1e1e1e;
+  --color-gray-dark-border: #2c2c2c;
+  --color-gray-dark-text: #e0e0e0;
+}
+
+@layer base {
+  body {
+    @apply bg-slate-50 text-slate-900 transition-colors duration-300;
+  }
+
+  .dark body {
+    @apply bg-[var(--color-gray-dark-bg)] text-[var(--color-gray-dark-text)];
+  }
+}
+
+@layer components {
+  .glass {
+    @apply bg-white/70 backdrop-blur-lg border border-white/20 dark:bg-black/40 dark:border-white/10;
+  }
+
+  .futuristic-card {
+    @apply rounded-2xl p-6 border border-slate-200 transition-all dark:bg-[var(--color-gray-dark-card)] dark:border-[var(--color-gray-dark-border)];
+  }
+}

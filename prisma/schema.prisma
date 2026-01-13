@@ -1,0 +1,124 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Account {
+  id                       String  @id @default(cuid())
+  userId                   String
+  type                     String
+  provider                 String
+  providerAccountId        String
+  refresh_token            String? @db.Text
+  access_token             String? @db.Text
+  expires_at               Int?
+  token_type               String?
+  scope                    String?
+  id_token                 String? @db.Text
+  session_state            String?
+  refresh_token_expires_in Int?
+  user                     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model User {
+  id            String     @id @default(cuid())
+  name          String?
+  email         String?    @unique
+  password      String?
+  phoneNumber   String?
+  emailVerified DateTime?
+  image         String?    @db.LongText
+  role          Role       @default(ADMIN)
+  status        UserStatus @default(ACTIVE)
+  designation   String?
+  department    String?
+  lastActive    DateTime   @default(now())
+  accounts      Account[]
+  sessions      Session[]
+  otps          OTP[]
+  loginLogs     LoginLog[]
+}
+
+model LoginLog {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ipAddress String?
+  userAgent String?
+  timestamp DateTime @default(now())
+
+  @@index([userId])
+}
+
+model OTP {
+  id         String   @id @default(cuid())
+  email      String
+  code       String
+  type       OTPType
+  expires    DateTime
+  createdAt  DateTime @default(now())
+  user       User?    @relation(fields: [userId], references: [id])
+  userId     String?
+
+  @@index([email])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+enum Role {
+  ADMIN
+  CLEVEL
+  M_HEAD
+  BU_HEAD
+  PM
+  MARKETING_HEAD
+  MARKETING_EMP
+  CHANEL_HEAD
+  CHANEL_EMP
+  FINANCE_HEAD
+  FINANCE_EMP
+  DIGITAL_HEAD
+  DIGITAL_EMP
+  PRESALES_HEAD
+  PRESALES_EMP
+}
+
+enum UserStatus {
+  ACTIVE
+  DEACTIVATED
+}
+
+enum OTPType {
+  SIGNUP
+  SIGNIN
+  PASSWORD_RESET
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  name        String
+  description String   @db.Text
+  logo        String?  @db.LongText
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
