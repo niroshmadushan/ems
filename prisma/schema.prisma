@@ -7,8 +7,8 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model Account {
-  id                       String  @id @default(cuid())
+model account {
+  id                       String  @id
   userId                   String
   type                     String
   provider                 String
@@ -21,104 +21,361 @@ model Account {
   id_token                 String? @db.Text
   session_state            String?
   refresh_token_expires_in Int?
-  user                     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user                     user    @relation(fields: [userId], references: [id], onDelete: Cascade, map: "Account_userId_fkey")
 
-  @@unique([provider, providerAccountId])
+  @@unique([provider, providerAccountId], map: "Account_provider_providerAccountId_key")
+  @@index([userId], map: "Account_userId_fkey")
 }
 
-model Session {
-  id           String   @id @default(cuid())
-  sessionToken String   @unique
-  userId       String
-  expires      DateTime
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+model challenge {
+  id          String   @id
+  challenge   String   @db.Text
+  improvement String   @db.Text
+  nextSteps   String   @db.Text
+  remarks     String?  @db.Text
+  date        DateTime
+  creatorId   String
+  productId   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime
+  user        user     @relation(fields: [creatorId], references: [id], onDelete: Cascade, map: "Challenge_creatorId_fkey")
+  product     product? @relation(fields: [productId], references: [id], onDelete: Cascade, map: "Challenge_productId_fkey")
+
+  @@index([creatorId], map: "Challenge_creatorId_idx")
+  @@index([productId], map: "Challenge_productId_fkey")
 }
 
-model User {
-  id            String     @id @default(cuid())
-  name          String?
-  email         String?    @unique
-  password      String?
-  phoneNumber   String?
-  emailVerified DateTime?
-  image         String?    @db.LongText
-  role          Role       @default(ADMIN)
-  status        UserStatus @default(ACTIVE)
-  designation   String?
-  department    String?
-  lastActive    DateTime   @default(now())
-  accounts      Account[]
-  sessions      Session[]
-  otps          OTP[]
-  loginLogs     LoginLog[]
+model channel {
+  id              String   @id
+  partnerName     String
+  activityType    String
+  description     String   @db.Text
+  objectives      String   @db.Text
+  cost            String
+  budget          String
+  date            DateTime
+  followUpActions String   @db.Text
+  remarks         String?  @db.Text
+  creatorId       String
+  productId       String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime
+  user            user     @relation(fields: [creatorId], references: [id], onDelete: Cascade, map: "Channel_creatorId_fkey")
+  product         product? @relation(fields: [productId], references: [id], onDelete: Cascade, map: "Channel_productId_fkey")
+
+  @@index([creatorId], map: "Channel_creatorId_idx")
+  @@index([productId], map: "Channel_productId_fkey")
 }
 
-model LoginLog {
-  id        String   @id @default(cuid())
+model customer {
+  id            String   @id
+  name          String
+  industry      String?
+  contactPerson String?
+  email         String?
+  phone         String?
+  address       String?  @db.Text
+  website       String?
+  remarks       String?  @db.Text
+  creatorId     String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime
+  logo          String?  @db.LongText
+  user          user     @relation(fields: [creatorId], references: [id], onDelete: Cascade, map: "Customer_creatorId_fkey")
+
+  @@index([creatorId], map: "Customer_creatorId_idx")
+}
+
+model keyaccount {
+  id               String   @id
+  customerName     String
+  participants     String   @db.Text
+  strategy         String   @db.Text
+  technology       String
+  opportunity      String
+  requirement      String   @db.Text
+  projectBudget    String
+  activityBudget   String
+  followUpActivity String   @db.Text
+  nextStep         String   @db.Text
+  remarks          String?  @db.Text
+  date             DateTime
+  creatorId        String
+  productId        String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime
+  user             user     @relation(fields: [creatorId], references: [id], onDelete: Cascade, map: "KeyAccount_creatorId_fkey")
+  product          product? @relation(fields: [productId], references: [id], onDelete: Cascade, map: "KeyAccount_productId_fkey")
+
+  @@index([creatorId], map: "KeyAccount_creatorId_idx")
+  @@index([productId], map: "KeyAccount_productId_fkey")
+}
+
+model loginlog {
+  id        String   @id
   userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   ipAddress String?
   userAgent String?
   timestamp DateTime @default(now())
+  user      user     @relation(fields: [userId], references: [id], onDelete: Cascade, map: "LoginLog_userId_fkey")
 
-  @@index([userId])
+  @@index([userId], map: "LoginLog_userId_idx")
 }
 
-model OTP {
-  id         String   @id @default(cuid())
-  email      String
-  code       String
-  type       OTPType
-  expires    DateTime
-  createdAt  DateTime @default(now())
-  user       User?    @relation(fields: [userId], references: [id])
-  userId     String?
+model marketing {
+  id              String   @id
+  activityType    String
+  activityName    String
+  description     String   @db.Text
+  date            DateTime
+  budget          String
+  contribution    String
+  objectives      String   @db.Text
+  roi             String
+  followUpActions String   @db.Text
+  nextStep        String   @db.Text
+  remarks         String?  @db.Text
+  creatorId       String
+  productId       String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime
+  user            user     @relation(fields: [creatorId], references: [id], onDelete: Cascade, map: "Marketing_creatorId_fkey")
+  product         product? @relation(fields: [productId], references: [id], onDelete: Cascade, map: "Marketing_productId_fkey")
 
-  @@index([email])
+  @@index([creatorId], map: "Marketing_creatorId_idx")
+  @@index([productId], map: "Marketing_productId_fkey")
 }
 
-model VerificationToken {
+model otp {
+  id        String   @id
+  email     String
+  code      String
+  type      otp_type
+  expires   DateTime
+  createdAt DateTime @default(now())
+  userId    String?
+  user      user?    @relation(fields: [userId], references: [id], map: "OTP_userId_fkey")
+
+  @@index([email], map: "OTP_email_idx")
+  @@index([userId], map: "OTP_userId_fkey")
+}
+
+model partner {
+  id            String   @id
+  name          String
+  type          String?
+  contactPerson String?
+  email         String?
+  phone         String?
+  address       String?  @db.Text
+  website       String?
+  remarks       String?  @db.Text
+  creatorId     String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime
+  logo          String?  @db.LongText
+  user          user     @relation(fields: [creatorId], references: [id], onDelete: Cascade, map: "Partner_creatorId_fkey")
+
+  @@index([creatorId], map: "Partner_creatorId_idx")
+}
+
+model pocdemo {
+  id              String         @id
+  customerName    String
+  partnerName     String
+  opportunityName String
+  requirement     String         @db.Text
+  boq             String         @db.Text
+  activityType    String
+  date            DateTime
+  location        String
+  participantName String
+  designation     String
+  connexTeam      String         @db.Text
+  nextStep        String         @db.Text
+  remarks         String?        @db.Text
+  status          pocdemo_status @default(PENDING)
+  approvalRemarks String?        @db.Text
+  creatorId       String
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime
+  productId       String?
+  user            user           @relation(fields: [creatorId], references: [id], onDelete: Cascade, map: "POCDemo_creatorId_fkey")
+  product         product?       @relation(fields: [productId], references: [id], onDelete: Cascade, map: "POCDemo_productId_fkey")
+
+  @@index([creatorId], map: "POCDemo_creatorId_idx")
+  @@index([productId], map: "POCDemo_productId_fkey")
+}
+
+model product {
+  id                    String                  @id
+  name                  String
+  description           String                  @db.Text
+  logo                  String?                 @db.LongText
+  createdAt             DateTime                @default(now())
+  updatedAt             DateTime
+  managerId             String?
+  challenge             challenge[]
+  channel               channel[]
+  keyaccount            keyaccount[]
+  marketing             marketing[]
+  pocdemo               pocdemo[]
+  user                  user?                   @relation(fields: [managerId], references: [id], map: "Product_managerId_fkey")
+  productresponsibility productresponsibility[]
+  salesfunnel           salesfunnel[]
+  training              training[]
+
+  @@index([managerId], map: "Product_managerId_fkey")
+}
+
+model productresponsibility {
+  id        String  @id
+  productId String
+  userId    String
+  activity  String
+  product   product @relation(fields: [productId], references: [id], onDelete: Cascade, map: "ProductResponsibility_productId_fkey")
+  user      user    @relation(fields: [userId], references: [id], onDelete: Cascade, map: "ProductResponsibility_userId_fkey")
+
+  @@unique([productId, userId, activity], map: "ProductResponsibility_productId_userId_activity_key")
+  @@index([userId], map: "ProductResponsibility_userId_fkey")
+}
+
+model salesfunnel {
+  id              String   @id
+  customerName    String
+  partnerName     String
+  opportunityName String
+  requirement     String   @db.Text
+  boq             String   @db.Text
+  activityType    String
+  orderValue      String
+  closureDate     DateTime
+  competition     String
+  customerBudget  String
+  committedUpside String
+  activities      String   @db.Text
+  winningStrategy String   @db.Text
+  nextStep        String   @db.Text
+  remarks         String?  @db.Text
+  creatorId       String
+  productId       String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime
+  user            user     @relation(fields: [creatorId], references: [id], onDelete: Cascade, map: "SalesFunnel_creatorId_fkey")
+  product         product? @relation(fields: [productId], references: [id], onDelete: Cascade, map: "SalesFunnel_productId_fkey")
+
+  @@index([creatorId], map: "SalesFunnel_creatorId_idx")
+  @@index([productId], map: "SalesFunnel_productId_fkey")
+}
+
+model session {
+  id           String   @id
+  sessionToken String   @unique(map: "Session_sessionToken_key")
+  userId       String
+  expires      DateTime
+  user         user     @relation(fields: [userId], references: [id], onDelete: Cascade, map: "Session_userId_fkey")
+
+  @@index([userId], map: "Session_userId_fkey")
+}
+
+model training {
+  id              String   @id
+  technology      String
+  partnerCustomer String
+  date            DateTime
+  duration        String
+  trainingType    String
+  nextStep        String   @db.Text
+  budget          Float
+  contribution    String
+  remarks         String?  @db.Text
+  creatorId       String
+  productId       String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime
+  user            user     @relation(fields: [creatorId], references: [id], onDelete: Cascade, map: "Training_creatorId_fkey")
+  product         product? @relation(fields: [productId], references: [id], onDelete: Cascade, map: "Training_productId_fkey")
+
+  @@index([creatorId], map: "Training_creatorId_idx")
+  @@index([productId], map: "Training_productId_fkey")
+}
+
+model user {
+  id                    String                  @id
+  name                  String?
+  email                 String?                 @unique(map: "User_email_key")
+  password              String?
+  emailVerified         DateTime?
+  image                 String?                 @db.LongText
+  role                  user_role               @default(ADMIN)
+  designation           String?
+  department            String?
+  phoneNumber           String?
+  status                user_status             @default(ACTIVE)
+  lastActive            DateTime                @default(now())
+  reportingToId         String?
+  nodeX                 Float?
+  nodeY                 Float?
+  account               account[]
+  challenge             challenge[]
+  channel               channel[]
+  customer              customer[]
+  keyaccount            keyaccount[]
+  loginlog              loginlog[]
+  marketing             marketing[]
+  otp                   otp[]
+  partner               partner[]
+  pocdemo               pocdemo[]
+  product               product[]
+  productresponsibility productresponsibility[]
+  salesfunnel           salesfunnel[]
+  session               session[]
+  training              training[]
+  reportingTo           user?                   @relation("userTouser", fields: [reportingToId], references: [id], map: "User_reportingToId_fkey")
+  reporters             user[]                  @relation("userTouser")
+
+  @@index([reportingToId], map: "User_reportingToId_fkey")
+}
+
+model verificationtoken {
   identifier String
-  token      String   @unique
+  token      String   @unique(map: "VerificationToken_token_key")
   expires    DateTime
 
-  @@unique([identifier, token])
+  @@unique([identifier, token], map: "VerificationToken_identifier_token_key")
 }
 
-enum Role {
-  ADMIN
-  CLEVEL
-  M_HEAD
-  BU_HEAD
-  PM
-  MARKETING_HEAD
-  MARKETING_EMP
-  CHANEL_HEAD
-  CHANEL_EMP
-  FINANCE_HEAD
-  FINANCE_EMP
-  DIGITAL_HEAD
-  DIGITAL_EMP
-  PRESALES_HEAD
-  PRESALES_EMP
-}
-
-enum UserStatus {
-  ACTIVE
-  DEACTIVATED
-}
-
-enum OTPType {
+enum otp_type {
   SIGNUP
   SIGNIN
   PASSWORD_RESET
 }
 
-model Product {
-  id          String   @id @default(cuid())
-  name        String
-  description String   @db.Text
-  logo        String?  @db.LongText
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+enum user_role {
+  ADMIN
+  CLEVEL
+  PM
+  BU_HEAD
+  SALES_HEAD
+  MARKETING_HEAD
+  CHANEL_HEAD
+  FINANCE_HEAD
+  DIGITAL_HEAD
+  PRESALES_HEAD
+  MARKETING_EMP
+  CHANEL_EMP
+  FINANCE_EMP
+  DIGITAL_EMP
+  PRESALES_EMP
+}
+
+enum user_status {
+  ACTIVE
+  DEACTIVATED
+}
+
+enum pocdemo_status {
+  PENDING
+  REJECTED
+  DONE
 }

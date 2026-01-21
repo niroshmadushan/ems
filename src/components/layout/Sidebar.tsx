@@ -16,7 +16,13 @@ import {
     ChevronLeft,
     ChevronRight,
     Zap,
-    BarChart3
+    BarChart3,
+    Megaphone,
+    Network,
+    Trophy,
+    GraduationCap,
+    Lightbulb,
+    Handshake
 } from "lucide-react";
 import { cn } from "~/lib/utils";
 import { useSidebar } from "~/components/providers/sidebar-provider";
@@ -27,35 +33,78 @@ interface NavItem {
     icon: any;
 }
 
+// ACTIVITY_ITEMS with dynamic name support for "My Tasks"
+const getActivityItems = (role: string) => [
+    { name: role.endsWith("_HEAD") ? "Team Tasks" : "My Tasks", href: "/tasks", icon: ShieldCheck },
+    { name: "CPM", href: "/activities/cpm", icon: Handshake },
+    { name: "POC & Demos", href: "/activities/poc", icon: Activity },
+    { name: "Sales Funnel", href: "/activities/sales", icon: Target },
+    { name: "Marketing", href: "/activities/marketing", icon: Megaphone },
+    { name: "Channels", href: "/activities/channels", icon: Network },
+    { name: "Key Accounts", href: "/activities/key-accounts", icon: Briefcase },
+    { name: "Trainings", href: "/activities/trainings", icon: GraduationCap },
+    { name: "Challenges", href: "/activities/challenges", icon: Trophy },
+    { name: "Analytics", href: "/reports", icon: BarChart3 },
+];
+
 const roleNavItems: Record<string, NavItem[]> = {
     ADMIN: [
         { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
         { name: "Manage Users", href: "/admin/users", icon: Users },
         { name: "Manage Products", href: "/admin/products", icon: Briefcase },
-        { name: "System Analytics", href: "/admin/analytics", icon: BarChart3 },
+        { name: "System Analytics", href: "/reports", icon: BarChart3 },
     ],
     CLEVEL: [
         { name: "Dashboard", href: "/clevel", icon: LayoutDashboard },
         { name: "Global Analytics", href: "/clevel/analytics", icon: PieChart },
         { name: "Reports", href: "/clevel/reports", icon: BarChart },
     ],
-    M_HEAD: [
-        { name: "Dashboard", href: "/m-head", icon: LayoutDashboard },
-        { name: "Team Overview", href: "/m-head/team", icon: Users },
-        { name: "Projects", href: "/m-head/projects", icon: Briefcase },
+    SALES_HEAD: [
+        { name: "Dashboard", href: "/sales-head", icon: LayoutDashboard },
+        { name: "My Team", href: "/sales-head/team", icon: Users },
     ],
     PM: [
         { name: "Dashboard", href: "/pm", icon: LayoutDashboard },
-        { name: "My Projects", href: "/pm/projects", icon: Briefcase },
-        { name: "Tasks", href: "/pm/tasks", icon: Target },
+        { name: "My Products", href: "/pm/projects", icon: Briefcase },
     ],
     PRESALES_HEAD: [
         { name: "Dashboard", href: "/presales-head", icon: LayoutDashboard },
-        { name: "My Profile", href: "/presales-head/profile", icon: UserCircle },
+        { name: "My Team", href: "/presales-head/team", icon: Users },
     ],
     PRESALES_EMP: [
         { name: "Dashboard", href: "/presales-emp", icon: LayoutDashboard },
-        { name: "My Profile", href: "/presales-emp/profile", icon: UserCircle },
+    ],
+    MARKETING_EMP: [
+        { name: "Dashboard", href: "/marketing-emp", icon: LayoutDashboard },
+    ],
+    DIGITAL_EMP: [
+        { name: "Dashboard", href: "/digital-emp", icon: LayoutDashboard },
+    ],
+    CHANEL_EMP: [
+        { name: "Dashboard", href: "/channel-emp", icon: LayoutDashboard },
+    ],
+    FINANCE_EMP: [
+        { name: "Dashboard", href: "/finance-emp", icon: LayoutDashboard },
+    ],
+    MARKETING_HEAD: [
+        { name: "Dashboard", href: "/marketing-head", icon: LayoutDashboard },
+        { name: "My Team", href: "/marketing-head/team", icon: Users },
+    ],
+    CHANEL_HEAD: [
+        { name: "Dashboard", href: "/channel-head", icon: LayoutDashboard },
+        { name: "My Team", href: "/channel-head/team", icon: Users },
+    ],
+    FINANCE_HEAD: [
+        { name: "Dashboard", href: "/finance-head", icon: LayoutDashboard },
+        { name: "My Team", href: "/finance-head/team", icon: Users },
+    ],
+    DIGITAL_HEAD: [
+        { name: "Dashboard", href: "/digital-head", icon: LayoutDashboard },
+        { name: "My Team", href: "/digital-head/team", icon: Users },
+    ],
+    BU_HEAD: [
+        { name: "Dashboard", href: "/bu-head", icon: LayoutDashboard },
+        { name: "My Team", href: "/bu-head/team", icon: Users },
     ],
 };
 
@@ -63,11 +112,19 @@ export function Sidebar({ role }: { role: string }) {
     const pathname = usePathname();
     const { isCollapsed, toggleSidebar } = useSidebar();
 
-    const navItems = roleNavItems[role] ?? [
-        { name: "Dashboard", href: `/${role.toLowerCase().replace("_", "-")}`, icon: LayoutDashboard },
-        { name: "My Profile", href: `/${role.toLowerCase().replace("_", "-")}/profile`, icon: UserCircle },
-        { name: "Updates", href: `/${role.toLowerCase().replace("_", "-")}/updates`, icon: Activity },
+    const navItems = roleNavItems[role] ?
+        (role === 'ADMIN' ? roleNavItems[role] : [...roleNavItems[role], ...getActivityItems(role)])
+        : [
+            { name: "Dashboard", href: `/${role.toLowerCase().replace("_", "-")}`, icon: LayoutDashboard },
+            ...getActivityItems(role)
+        ];
+
+    // Roles that should NOT see the My Profile / Updates secondary navigation
+    const hiddenProfileRoles = [
+        'MARKETING_EMP', 'DIGITAL_EMP', 'PRESALES_EMP', 'CHANEL_EMP', 'FINANCE_EMP',
+        'MARKETING_HEAD', 'CHANEL_HEAD', 'FINANCE_HEAD', 'PRESALES_HEAD'
     ];
+    const showSecondaryNav = !hiddenProfileRoles.includes(role);
 
     return (
         <motion.aside
@@ -137,7 +194,10 @@ export function Sidebar({ role }: { role: string }) {
                         </Link>
                     );
                 })}
+
+
             </nav>
+
 
             {/* Footer / Access Level section */}
             <div className="p-3 mt-auto">
@@ -184,6 +244,6 @@ export function Sidebar({ role }: { role: string }) {
                     {isCollapsed ? <ChevronRight className="w-3.5 h-3.5 text-slate-400" /> : <div className="flex items-center gap-2"><ChevronLeft className="w-3.5 h-3.5 text-slate-400" /><span className="text-[8px] font-black uppercase tracking-widest text-slate-400">Zip Design</span></div>}
                 </button>
             </div>
-        </motion.aside>
+        </motion.aside >
     );
 }

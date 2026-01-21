@@ -3,10 +3,10 @@
 import { PageWrapper } from "~/components/layout/PageWrapper";
 import { SharedDashboard } from "~/components/portals/SharedDashboard";
 
-export default function MHeadDashboard() {
+export default function SalesHeadDashboard() {
     return (
-        <PageWrapper role="M_HEAD">
-            <SharedDashboard role="M_HEAD" />
+        <PageWrapper role="SALES_HEAD">
+            <SharedDashboard role="SALES_HEAD" />
         </PageWrapper>
     );
 }

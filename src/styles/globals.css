@@ -22,6 +22,34 @@
   .dark body {
     @apply bg-[var(--color-gray-dark-bg)] text-[var(--color-gray-dark-text)];
   }
+
+  /* Thin Custom Scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-slate-200 rounded-full hover:bg-slate-300 transition-colors duration-200 border-2 border-transparent bg-clip-padding;
+  }
+
+  .dark ::-webkit-scrollbar-thumb {
+    @apply bg-white/10 hover:bg-white/20;
+  }
+
+  /* Firefox Support */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #e2e8f0 transparent;
+  }
+
+  .dark * {
+    scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+  }
 }
 
 @layer components {
@@ -31,5 +59,10 @@
 
   .futuristic-card {
     @apply rounded-2xl p-6 border border-slate-200 transition-all dark:bg-[var(--color-gray-dark-card)] dark:border-[var(--color-gray-dark-border)];
+  }
+
+  /* Custom Scrollbar Utility */
+  .custom-scrollbar {
+    scrollbar-width: thin;
   }
 }

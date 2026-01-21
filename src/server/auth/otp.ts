@@ -1,7 +1,7 @@
 import { db } from "~/server/db";
-import { type OTPType } from "@prisma/client";
+import { type otp_type } from "@prisma/client";
 
-export const generateOTP = async (email: string, type: OTPType, userId?: string) => {
+export const generateOTP = async (email: string, type: otp_type, userId?: string) => {
     // Generate a 6-digit code
     const code = Math.floor(100000 + Math.random() * 900000).toString();
 
@@ -9,7 +9,7 @@ export const generateOTP = async (email: string, type: OTPType, userId?: string)
     const expires = new Date(Date.now() + 10 * 60 * 1000);
 
     // Delete any existing OTPs of the same type for this email
-    await db.oTP.deleteMany({
+    await db.otp.deleteMany({
         where: {
             email,
             type,
@@ -17,8 +17,9 @@ export const generateOTP = async (email: string, type: OTPType, userId?: string)
     });
 
     // Create the new OTP
-    const otp = await db.oTP.create({
+    const otp = await db.otp.create({
         data: {
+            id: crypto.randomUUID(),
             email,
             code,
             type,
@@ -30,8 +31,8 @@ export const generateOTP = async (email: string, type: OTPType, userId?: string)
     return otp;
 };
 
-export const verifyOTP = async (email: string, code: string, type: OTPType) => {
-    const otp = await db.oTP.findFirst({
+export const verifyOTP = async (email: string, code: string, type: otp_type) => {
+    const otp = await db.otp.findFirst({
         where: {
             email,
             code,
@@ -45,7 +46,7 @@ export const verifyOTP = async (email: string, code: string, type: OTPType) => {
     if (!otp) return false;
 
     // Delete the OTP after successful verification
-    await db.oTP.delete({
+    await db.otp.delete({
         where: {
             id: otp.id,
         },

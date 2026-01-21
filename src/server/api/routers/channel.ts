@@ -1,0 +1,168 @@
+import { z } from "zod";
+import {
+    createTRPCRouter,
+    protectedProcedure,
+} from "~/server/api/trpc";
+import { TRPCError } from "@trpc/server";
+
+export const channelRouter = createTRPCRouter({
+    getAll: protectedProcedure.query(async ({ ctx }) => {
+        const userRole = ctx.session.user.role;
+        const userId = ctx.session.user.id;
+
+        // Admin see all
+        if (userRole === "ADMIN") {
+            return ctx.db.channel.findMany({
+                include: {
+                    user: {
+                        select: {
+                            name: true,
+                            email: true,
+                        },
+                    },
+                    product: {
+                        include: {
+                            productresponsibility: {
+                                select: {
+                                    userId: true,
+                                    activity: true
+                                }
+                            }
+                        }
+                    },
+                },
+                orderBy: { createdAt: "desc" },
+            });
+        }
+
+        // Others see their own + their reporters' + managed + responsibilities
+        return ctx.db.channel.findMany({
+            where: {
+                OR: [
+                    { creatorId: userId },
+                    { user: { reportingToId: userId } },
+                    { product: { managerId: userId } },
+                    { product: { productresponsibility: { some: { userId: userId } } } }
+                ],
+            },
+            include: {
+                user: {
+                    select: {
+                        name: true,
+                        email: true,
+                        reportingToId: true,
+                    },
+                },
+                product: {
+                    include: {
+                        productresponsibility: {
+                            select: {
+                                userId: true,
+                                activity: true
+                            }
+                        }
+                    }
+                },
+            },
+            orderBy: { createdAt: "desc" },
+        });
+    }),
+
+    create: protectedProcedure
+        .input(
+            z.object({
+                productId: z.string().optional(),
+                partnerName: z.string(),
+                activityType: z.string(),
+                description: z.string(),
+                objectives: z.string(),
+                cost: z.string(),
+                budget: z.string(),
+                date: z.date(),
+                followUpActions: z.string(),
+                remarks: z.string().optional(),
+            })
+        )
+        .mutation(async ({ ctx, input }) => {
+            return ctx.db.channel.create({
+                data: {
+                    ...input,
+                    ...input,
+                    id: crypto.randomUUID(),
+                    updatedAt: new Date(),
+                    creatorId: ctx.session.user.id,
+                },
+            });
+        }),
+
+    update: protectedProcedure
+        .input(
+            z.object({
+                id: z.string(),
+                productId: z.string().optional(),
+                partnerName: z.string(),
+                activityType: z.string(),
+                description: z.string(),
+                objectives: z.string(),
+                cost: z.string(),
+                budget: z.string(),
+                date: z.date(),
+                followUpActions: z.string(),
+                remarks: z.string().optional(),
+            })
+        )
+        .mutation(async ({ ctx, input }) => {
+            const { id, ...data } = input;
+            const record = await ctx.db.channel.findUnique({
+                where: { id },
+            });
+
+            if (!record) {
+                throw new TRPCError({
+                    code: "NOT_FOUND",
+                    message: "Record not found",
+                });
+            }
+
+            if (record.creatorId !== ctx.session.user.id && ctx.session.user.role !== "ADMIN") {
+                throw new TRPCError({
+                    code: "FORBIDDEN",
+                    message: "Only the creator or an admin can update this record.",
+                });
+            }
+
+            return ctx.db.channel.update({
+                where: { id },
+                data: {
+                    ...data,
+                    updatedAt: new Date()
+                },
+            });
+        }),
+
+    delete: protectedProcedure
+        .input(z.object({ id: z.string() }))
+        .mutation(async ({ ctx, input }) => {
+            const record = await ctx.db.channel.findUnique({
+                where: { id: input.id },
+            });
+
+            if (!record) {
+                throw new TRPCError({
+                    code: "NOT_FOUND",
+                    message: "Record not found",
+                });
+            }
+
+            if (record.creatorId !== ctx.session.user.id && ctx.session.user.role !== "ADMIN") {
+                throw new TRPCError({
+                    code: "FORBIDDEN",
+                    message: "Only the creator or an admin can delete this record.",
+                });
+            }
+
+            return ctx.db.channel.delete({
+                where: { id: input.id },
+            });
+        }),
+});

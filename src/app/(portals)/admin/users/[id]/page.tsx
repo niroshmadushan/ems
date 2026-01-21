@@ -17,7 +17,10 @@ import {
     Globe,
     Clock,
     UserCircle,
-    Loader2
+    Loader2,
+    Package,
+    ShieldCheck,
+    Target
 } from "lucide-react";
 import { useState } from "react";
 
@@ -109,15 +112,91 @@ export default function UserDetailPage() {
                 {/* Right: Dynamic View */}
                 <div className="lg:col-span-8">
                     {tab === 'PROFILE' ? (
-                        <div className="bg-white dark:bg-[#0a0a0a] border border-slate-100 dark:border-[#1a1a1a] rounded-[32px] overflow-hidden">
-                            <div className="p-6 border-b border-slate-100 dark:border-[#1a1a1a]">
-                                <h4 className="text-[11px] font-black uppercase tracking-widest text-slate-400">Node Configuration</h4>
+                        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 h-full content-start">
+                            {/* Left Col: Config */}
+                            <div className="space-y-4">
+                                <div className="bg-white dark:bg-[#0a0a0a] border border-slate-100 dark:border-[#1a1a1a] rounded-[24px] overflow-hidden">
+                                    <div className="px-5 py-3 border-b border-slate-100 dark:border-[#1a1a1a] flex items-center justify-between">
+                                        <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Node Configuration</h4>
+                                        <Shield className="w-3 h-3 text-slate-300" />
+                                    </div>
+                                    <div className="p-4 grid grid-cols-1 gap-3">
+                                        <DetailBox icon={Shield} label="Protocol Status" value={user.status} color={user.status === 'ACTIVE' ? 'emerald' : 'red'} />
+                                        <DetailBox icon={Activity} label="Session Life" value="24H PERSISTENT" color="blue" />
+                                        <DetailBox icon={LogIn} label="Auth Provider" value="OTP_SECURE_GATE" color="orange" />
+                                        <DetailBox icon={Calendar} label="Commencement" value={user.emailVerified?.toLocaleDateString() || 'N/A'} color="slate" />
+                                    </div>
+                                </div>
                             </div>
-                            <div className="p-8 grid grid-cols-1 md:grid-cols-2 gap-8">
-                                <DetailBox icon={Shield} label="Protocol Status" value={user.status} color={user.status === 'ACTIVE' ? 'emerald' : 'red'} />
-                                <DetailBox icon={Activity} label="Session Life" value="24H PERSISTENT" color="blue" />
-                                <DetailBox icon={LogIn} label="Auth Provider" value="OTP_SECURE_GATE" color="orange" />
-                                <DetailBox icon={Calendar} label="Commencement" value={user.emailVerified?.toLocaleDateString() || 'N/A'} color="slate" />
+
+                            {/* Right Col: Assignments */}
+                            <div className="space-y-4">
+                                {/* Managed Products Section */}
+                                {(user.managedProducts?.length ?? 0) > 0 && (
+                                    <div className="bg-white dark:bg-[#0a0a0a] border border-slate-100 dark:border-[#1a1a1a] rounded-[24px] overflow-hidden">
+                                        <div className="px-5 py-3 border-b border-slate-100 dark:border-[#1a1a1a] flex items-center justify-between">
+                                            <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Managed Products</h4>
+                                            <span className="px-2 py-0.5 bg-blue-500/10 text-blue-500 text-[7px] font-black rounded-full uppercase italic">Lead</span>
+                                        </div>
+                                        <div className="p-3 grid grid-cols-1 gap-2">
+                                            {user.managedProducts?.map((product: any) => (
+                                                <div key={product.id} className="flex items-center gap-3 p-2 bg-slate-50 dark:bg-[#080808] border border-slate-50 dark:border-[#1a1a1a] rounded-xl">
+                                                    <div className="w-8 h-8 rounded-lg bg-white dark:bg-[#111] border border-slate-100 dark:border-[#222] flex items-center justify-center overflow-hidden shrink-0">
+                                                        {product.logo ? (
+                                                            <img src={product.logo} alt={product.name} className="w-full h-full object-cover" />
+                                                        ) : (
+                                                            <Package className="w-4 h-4 text-slate-200" />
+                                                        )}
+                                                    </div>
+                                                    <div className="min-w-0">
+                                                        <p className="text-[9px] font-black text-slate-900 dark:text-white uppercase tracking-tight truncate">{product.name}</p>
+                                                        <p className="text-[7px] font-bold text-slate-400 uppercase tracking-widest mt-0.5 whitespace-nowrap">Primary Oversight</p>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+
+                                {/* Assigned Responsibilities Section */}
+                                {(user.productResponsibilities?.length ?? 0) > 0 && (
+                                    <div className="bg-white dark:bg-[#0a0a0a] border border-slate-100 dark:border-[#1a1a1a] rounded-[24px] overflow-hidden">
+                                        <div className="px-5 py-3 border-b border-slate-100 dark:border-[#1a1a1a] flex items-center justify-between">
+                                            <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Responsibilities</h4>
+                                            <span className="px-2 py-0.5 bg-emerald-500/10 text-emerald-500 text-[7px] font-black rounded-full uppercase italic">Matrix</span>
+                                        </div>
+                                        <div className="p-3 flex flex-col gap-2">
+                                            {user.productResponsibilities?.map((resp: any) => (
+                                                <div key={resp.id} className="flex items-center justify-between p-2 bg-slate-50 dark:bg-[#080808] border border-slate-50 dark:border-[#1a1a1a] rounded-xl group hover:border-blue-500/30 transition-all">
+                                                    <div className="flex items-center gap-2.5 min-w-0">
+                                                        <div className="w-7 h-7 rounded-lg bg-white dark:bg-[#111] border border-slate-100 dark:border-[#222] flex items-center justify-center overflow-hidden shrink-0">
+                                                            {resp.product.logo ? (
+                                                                <img src={resp.product.logo} alt={resp.product.name} className="w-full h-full object-cover" />
+                                                            ) : (
+                                                                <Package className="w-3.5 h-3.5 text-slate-200" />
+                                                            )}
+                                                        </div>
+                                                        <div className="min-w-0">
+                                                            <p className="text-[9px] font-black text-slate-900 dark:text-white uppercase tracking-tight truncate">{resp.activity}</p>
+                                                            <p className="text-[7px] font-bold text-slate-400 uppercase tracking-widest mt-0.5 truncate">{resp.product.name}</p>
+                                                        </div>
+                                                    </div>
+                                                    <div className="flex items-center gap-1.5 px-2 py-1 bg-white dark:bg-black/40 rounded-lg border border-slate-100 dark:border-[#1a1a1a] shrink-0">
+                                                        <Target className="w-2 h-2 text-blue-500" />
+                                                        <span className="text-[8px] font-black uppercase text-blue-600 tracking-tighter">TASK</span>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+
+                                {(!user.managedProducts?.length && !user.productResponsibilities?.length) && (
+                                    <div className="bg-white dark:bg-[#0a0a0a] border border-slate-100 dark:border-[#1a1a1a] rounded-[24px] p-8 flex flex-col items-center justify-center opacity-30">
+                                        <Package className="w-8 h-8 mb-3" />
+                                        <p className="text-[9px] font-black uppercase tracking-[0.2em]">No Matrix Assignments</p>
+                                    </div>
+                                )}
                             </div>
                         </div>
                     ) : (
@@ -200,15 +279,13 @@ function DetailBox({ icon: Icon, label, value, color }: any) {
     }
 
     return (
-        <div className="space-y-3 p-6 rounded-[24px] bg-slate-50/50 dark:bg-slate-900/5 border border-slate-50 dark:border-[#1a1a1a] hover:border-slate-200 dark:hover:border-[#222] transition-all">
-            <div className="flex items-center gap-2">
-                <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${colors[color]}`}>
-                    <Icon className="w-5 h-5" />
-                </div>
-                <div>
-                    <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest">{label}</p>
-                    <p className="text-sm font-black text-slate-900 dark:text-white mt-0.5">{value}</p>
-                </div>
+        <div className="flex items-center gap-4 p-3.5 rounded-2xl bg-slate-50/50 dark:bg-white/[0.02] border border-slate-50/50 dark:border-white/[0.02] hover:border-blue-500/20 transition-all">
+            <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${colors[color]}`}>
+                <Icon className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+                <p className="text-[7px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">{label}</p>
+                <p className="text-[11px] font-black text-slate-900 dark:text-white uppercase tracking-tight truncate">{value}</p>
             </div>
         </div>
     );

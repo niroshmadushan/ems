@@ -1,6 +1,7 @@
 "use client";
 
 import { api } from "~/trpc/react";
+import Link from "next/link";
 import {
     TrendingUp,
     Calendar,
@@ -96,10 +97,10 @@ export function SharedDashboard({ role }: { role: string }) {
                             <p className="text-blue-100 text-sm font-medium">You are ahead of schedule by 4 days. Keep up the great work!</p>
                         </div>
 
-                        <button className="mt-8 w-full py-4 bg-white text-blue-600 rounded-2xl font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-blue-50 transition-all">
-                            View Insights
+                        <Link href="/reports" className="mt-8 w-full py-4 bg-white text-blue-600 rounded-2xl font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-blue-50 transition-all">
+                            Generate Report
                             <ArrowUpRight className="w-4 h-4" />
-                        </button>
+                        </Link>
                     </div>
                 </div>
             </div>
